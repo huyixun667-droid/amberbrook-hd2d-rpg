@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://modules/town_npcs/test_town_npcs.gd" id="1_test_town"]
+
+[node name="TestTownNPCs" type="Node3D"]
+script = ExtResource("1_test_town")
