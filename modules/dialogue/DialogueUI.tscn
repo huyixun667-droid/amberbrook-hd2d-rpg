@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://modules/dialogue/DialogueUI.gd" id="1_dialogue_ui"]
+
+[node name="DialogueUI" type="CanvasLayer"]
+layer = 25
+script = ExtResource("1_dialogue_ui")

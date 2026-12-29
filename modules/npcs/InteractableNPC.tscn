@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://modules/npcs/InteractableNPC.gd" id="1_interactable_npc"]
+
+[node name="InteractableNPC" type="StaticBody3D"]
+script = ExtResource("1_interactable_npc")
