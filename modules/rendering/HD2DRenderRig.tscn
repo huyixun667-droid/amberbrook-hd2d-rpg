@@ -1,0 +1,83 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://modules/rendering/HD2DRenderRig.gd" id="1_rig"]
+[ext_resource type="Shader" path="res://modules/rendering/hd2d_tilt_shift_post.gdshader" id="2_post"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
+sky_top_color = Color(0.02, 0.05, 0.1, 1)
+sky_horizon_color = Color(0.05, 0.13, 0.18, 1)
+sky_curve = 0.22
+ground_bottom_color = Color(0.01, 0.03, 0.04, 1)
+ground_horizon_color = Color(0.03, 0.08, 0.11, 1)
+ground_curve = 0.15
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("ProceduralSkyMaterial_1")
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 2
+ambient_light_color = Color(0.16, 0.34, 0.42, 1)
+ambient_light_sky_contribution = 0.45
+ambient_light_energy = 0.26
+tonemap_mode = 3
+tonemap_exposure = 1.05
+tonemap_white = 4.5
+glow_enabled = true
+glow_intensity = 0.62
+glow_bloom = 0.08
+glow_blend_mode = 1
+glow_hdr_threshold = 1.05
+fog_enabled = true
+fog_mode = 0
+fog_light_color = Color(0.045, 0.125, 0.175, 1)
+fog_density = 0.024
+fog_sky_affect = 0.55
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_1"]
+dof_blur_far_enabled = false
+dof_blur_far_distance = 21.0
+dof_blur_far_transition = 12.0
+dof_blur_near_enabled = false
+dof_blur_near_distance = 6.5
+dof_blur_near_transition = 3.5
+dof_blur_amount = 0.11
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_post"]
+shader = ExtResource("2_post")
+shader_parameter/focus_center = 0.53
+shader_parameter/focus_width = 0.2
+shader_parameter/focus_falloff = 0.24
+shader_parameter/blur_strength = 2.6
+shader_parameter/bloom_threshold = 0.68
+shader_parameter/bloom_intensity = 0.36
+shader_parameter/bloom_radius = 3.5
+shader_parameter/shadow_tint = Color(0.84, 0.96, 1.08, 1)
+shader_parameter/highlight_tint = Color(1.07, 1.02, 0.92, 1)
+shader_parameter/saturation = 1.16
+shader_parameter/contrast = 1.06
+shader_parameter/exposure = 1.06
+shader_parameter/vignette_color = Color(0.03, 0.07, 0.11, 1)
+shader_parameter/vignette_intensity = 0.34
+shader_parameter/vignette_softness = 0.55
+
+[node name="HD2DRenderRig" type="Node3D"]
+script = ExtResource("1_rig")
+active_preset = 1
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+camera_attributes = SubResource("CameraAttributesPractical_1")
+
+[node name="PostProcessLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="TiltShiftPostRect" type="ColorRect" parent="PostProcessLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("ShaderMaterial_post")
