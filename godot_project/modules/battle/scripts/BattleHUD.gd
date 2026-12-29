@@ -83,10 +83,23 @@ func _ready() -> void:
 
 
 func _load_resources() -> void:
+	var full_cjk: Font = null
+	if ResourceLoader.exists("res://modules/dialogue/fonts/NotoSansSC-Medium.ttf"):
+		full_cjk = load("res://modules/dialogue/fonts/NotoSansSC-Medium.ttf") as Font
 	if ResourceLoader.exists(FONT_SANS_PATH):
-		_font_sans = load(FONT_SANS_PATH) as Font
+		var f_sans := load(FONT_SANS_PATH) as FontFile
+		if f_sans != null and full_cjk != null:
+			f_sans = f_sans.duplicate() as FontFile
+			f_sans.fallbacks = [full_cjk]
+		_font_sans = f_sans if f_sans != null else full_cjk
+	else:
+		_font_sans = full_cjk
 	if ResourceLoader.exists(FONT_SERIF_PATH):
-		_font_serif = load(FONT_SERIF_PATH) as Font
+		var f_serif := load(FONT_SERIF_PATH) as FontFile
+		if f_serif != null and full_cjk != null:
+			f_serif = f_serif.duplicate() as FontFile
+			f_serif.fallbacks = [full_cjk]
+		_font_serif = f_serif if f_serif != null else _font_sans
 	if _font_serif == null:
 		_font_serif = _font_sans
 

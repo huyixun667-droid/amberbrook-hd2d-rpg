@@ -120,7 +120,7 @@ func _build_ui() -> void:
 
 	_toggle_btn = Button.new()
 	_toggle_btn.name = "QuickTravelToggle"
-	_toggle_btn.text = "快速传送 ▸"
+	_toggle_btn.text = "快速传送 +"
 	_style_button(_toggle_btn, false)
 	_toggle_btn.pressed.connect(_on_toggle_pressed)
 	bar_row.add_child(_toggle_btn)
@@ -179,7 +179,7 @@ func set_expanded(val: bool) -> void:
 	if _dest_box:
 		_dest_box.visible = _expanded
 	if _toggle_btn:
-		_toggle_btn.text = "快速传送 ▾" if _expanded else "快速传送 ▸"
+		_toggle_btn.text = "快速传送 -" if _expanded else "快速传送 +"
 
 
 func set_custom_hint(text: String) -> void:
