@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenes/town_scene.gd" id="1_town"]
+[ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="2_player"]
+[ext_resource type="Script" path="res://scripts/core/hd2d_camera_rig.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/ui/town_hud.gd" id="4_hud"]
+
+[node name="Town" type="Node3D"]
+script = ExtResource("1_town")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(-6.8, 0, 1.45)
+script = ExtResource("2_player")
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("3_camera")
+target = NodePath("../Player")
+default_fov = 24.0
+pitch_degrees = -27.5
+distance = 21.5
+focus_height = 1.05
+focus_margin = 2.35
+blur_amount = 0.135
+near_transition = 3.1
+far_transition = 5.4
+
+[node name="TownHUD" type="CanvasLayer" parent="."]
+script = ExtResource("4_hud")

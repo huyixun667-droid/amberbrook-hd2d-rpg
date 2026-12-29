@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenes/tavern_interior.gd" id="1_tavern"]
+[ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="2_player"]
+[ext_resource type="Script" path="res://scripts/core/hd2d_camera_rig.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/ui/town_hud.gd" id="4_hud"]
+
+[node name="TavernInterior" type="Node3D"]
+script = ExtResource("1_tavern")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, 3.05)
+script = ExtResource("2_player")
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("3_camera")
+target = NodePath("../Player")
+default_fov = 25.0
+pitch_degrees = -28.0
+distance = 17.5
+focus_height = 1.0
+focus_margin = 2.6
+blur_amount = 0.085
+near_transition = 3.0
+far_transition = 5.6
+
+[node name="TownHUD" type="CanvasLayer" parent="."]
+script = ExtResource("4_hud")
