@@ -1,5 +1,6 @@
 extends Node
-## Manages smooth fade-to-black scene transitions between Town, Tavern, and future stages.
+## Manages smooth fade-to-black scene transitions across all 4 playable HD-2D stages:
+## Town (Stage 1+3) <-> Tavern (Stage 2) <-> Forest Trail (Stage 4) <-> Boss Battle (Stage 5).
 
 signal transition_started(target_scene: StringName)
 signal transition_completed(target_scene: StringName)
@@ -7,11 +8,15 @@ signal transition_completed(target_scene: StringName)
 const SCENES := {
 	&"town": "res://scenes/Town.tscn",
 	&"tavern": "res://scenes/TavernInterior.tscn",
+	&"forest": "res://scenes/ForestScene.tscn",
+	&"battle": "res://scenes/BossBattleWrapper.tscn",
 }
 
 const SCENE_BGM := {
 	&"town": &"bgm_town",
-	&"tavern": &"bgm_tavern",
+	&"tavern": &"", # Managed by Stage 2 TavernInterior lute BGM
+	&"forest": &"", # Managed by Stage 4 ForestTrailScene mystic BGM
+	&"battle": &"", # Managed by Stage 5 BattleAudioManager boss/victory BGM
 }
 
 var _layer: CanvasLayer
@@ -33,7 +38,7 @@ func _ready() -> void:
 	_layer.add_child(_curtain)
 
 
-func transition_to(scene_id: StringName, spawn_id: StringName = &"default", facing: StringName = &"down", fade_sec: float = 0.36) -> void:
+func transition_to(scene_id: StringName, spawn_id: StringName = &"default", facing: StringName = &"down", fade_sec: float = 0.34) -> void:
 	if GameState.is_transitioning:
 		return
 	if not SCENES.has(scene_id):
@@ -41,6 +46,7 @@ func transition_to(scene_id: StringName, spawn_id: StringName = &"default", faci
 		return
 
 	GameState.is_transitioning = true
+	GameState.is_dialogue_active = false
 	GameState.next_spawn_id = spawn_id
 	GameState.next_facing = facing
 	transition_started.emit(scene_id)
@@ -52,6 +58,9 @@ func transition_to(scene_id: StringName, spawn_id: StringName = &"default", faci
 	else:
 		_curtain.color.a = 1.0
 
+	if SCENE_BGM.has(scene_id):
+		AudioManager.play_bgm(SCENE_BGM[scene_id], 0.45)
+
 	var err := get_tree().change_scene_to_file(SCENES[scene_id])
 	if err != OK:
 		push_error("SceneRouter: failed to load '%s' (err=%d)" % [SCENES[scene_id], err])
@@ -60,8 +69,6 @@ func transition_to(scene_id: StringName, spawn_id: StringName = &"default", faci
 		return
 
 	GameState.current_scene_id = scene_id
-	if SCENE_BGM.has(scene_id):
-		AudioManager.play_bgm(SCENE_BGM[scene_id], 0.85)
 
 	# Allow 2 frames for the new scene's camera & lighting to settle before revealing
 	await get_tree().process_frame

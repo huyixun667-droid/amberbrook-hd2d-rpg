@@ -1,5 +1,6 @@
 # Godot 4 cache & temporary artifacts
 godot_project/.godot/
+build/
 *.tmp
 *.log
 __pycache__/

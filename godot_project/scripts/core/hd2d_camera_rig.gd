@@ -29,8 +29,9 @@ func _ready() -> void:
 	camera.position = camera.basis.z * distance
 
 	_lens = CameraAttributesPractical.new()
-	_lens.dof_blur_near_enabled = true
-	_lens.dof_blur_far_enabled = true
+	var use_physical_dof := RenderingServer.get_current_rendering_method() != "gl_compatibility"
+	_lens.dof_blur_near_enabled = use_physical_dof
+	_lens.dof_blur_far_enabled = use_physical_dof
 	_lens.dof_blur_near_transition = near_transition
 	_lens.dof_blur_far_transition = far_transition
 	_lens.dof_blur_amount = blur_amount

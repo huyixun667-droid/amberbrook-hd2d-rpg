@@ -14,6 +14,8 @@ const FOOT_OFFSET_PX := 20.0
 @export var move_speed: float = 4.6
 @export var walk_bounds: Rect2 = Rect2()
 @export var surface_type: StringName = &"stone"
+@export var lock_y_to_zero: bool = true
+@export var gravity: float = 24.0
 
 var state: State = State.IDLE
 var facing_name: StringName = &"down"
@@ -31,7 +33,10 @@ var _step_accum: float = 0.0
 
 
 func _ready() -> void:
-	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	add_to_group("player")
+	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING if lock_y_to_zero else CharacterBody3D.MOTION_MODE_GROUNDED
+	floor_max_angle = deg_to_rad(50.0)
+	floor_snap_length = 0.25
 	collision_layer = 1
 	collision_mask = 1
 
@@ -149,10 +154,19 @@ func _physics_process(delta: float) -> void:
 	if current_input_dir.length() > 0.05:
 		state = State.WALK
 		_update_facing_from_vector(current_input_dir)
-		velocity = Vector3(input_vec.x * move_speed, 0.0, input_vec.y * move_speed)
+		velocity.x = input_vec.x * move_speed
+		velocity.z = input_vec.y * move_speed
+		if lock_y_to_zero:
+			velocity.y = 0.0
+		else:
+			if not is_on_floor():
+				velocity.y -= gravity * delta
+			else:
+				velocity.y = 0.0
 		var prev_pos := global_position
 		move_and_slide()
-		global_position.y = 0.0
+		if lock_y_to_zero:
+			global_position.y = 0.0
 		if walk_bounds.has_area():
 			global_position.x = clampf(global_position.x, walk_bounds.position.x, walk_bounds.end.x)
 			global_position.z = clampf(global_position.z, walk_bounds.position.y, walk_bounds.end.y)
@@ -170,7 +184,16 @@ func _physics_process(delta: float) -> void:
 	else:
 		if state == State.WALK:
 			state = State.IDLE
-		velocity = Vector3.ZERO
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if lock_y_to_zero:
+			velocity.y = 0.0
+		else:
+			if not is_on_floor():
+				velocity.y -= gravity * delta
+			else:
+				velocity.y = 0.0
+			move_and_slide()
 		_step_accum = 0.4
 		var idle_anim := StringName("idle_" + String(facing_name))
 		if sprite.animation != idle_anim:
